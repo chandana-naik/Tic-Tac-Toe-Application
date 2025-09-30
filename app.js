@@ -1,6 +1,12 @@
-let boxes = document.querySelectorAll(".box");
-let playerX = true;
-let winPatterns = [
+const boxes = document.querySelectorAll(".box");
+const newGame = document.querySelector("#new-game");
+const resetGame = document.querySelector("#reset-game");
+const messageBox = document.querySelector(".message-box");
+const messageText = messageBox.querySelector("p");
+
+let currentPlayer = "X";
+
+const winPatterns = [
   [0, 1, 2],
   [3, 4, 5],
   [6, 7, 8],
@@ -10,76 +16,49 @@ let winPatterns = [
   [0, 4, 8],
   [2, 4, 6],
 ];
-let newGame = document.querySelector("#new-game");
-let messageBox = document.querySelector(".message-box");
-let resetGame = document.querySelector("#reset-game");
 
+// handle a box click
 boxes.forEach((box) => {
-  box.addEventListener("click", (button) => {
-    if (playerX) {
-      button.target.innerText = "X";
-      playerX = false;
-      button.target.disabled = true;
-      checkWin();
-    } else {
-      button.target.innerText = "O";
-      playerX = true;
-      button.target.disabled = true;
-      checkWin();
-    }
-  });
+  box.addEventListener("click", () => handleMove(box));
 });
 
-newGame.addEventListener("click", () => {
-  boxes.forEach((e) => {
-    e.textContent = "";
-    e.disabled = false;
-    messageBox.style.display = "none";
-  });
-});
-
-resetGame.addEventListener("click", () => {
-  boxes.forEach((e) => {
-    e.textContent = "";
-    e.disabled = false;
-    messageBox.style.display = "none";
-  });
-});
-
-const checkWin = () => {
-  for (let pattern of winPatterns) {
-    let box1 = boxes.item(pattern[0]);
-    let box2 = boxes.item(pattern[1]);
-    let box3 = boxes.item(pattern[2]);
-    if (
-      box1.innerText === "X" &&
-      box2.innerText === "X" &&
-      box3.innerText === "X"
-    ) {
-      console.log("WON");
-      disableAllButtons();
-      messageBox.style.display = "block";
-      messageBox.querySelector(
-        "p"
-      ).innerText = `Play ${box1.innerText} won the Game!`;
-    } else if (
-      box1.innerText === "O" &&
-      box2.innerText === "O" &&
-      box3.innerText === "O"
-    ) {
-      console.log("WON");
-      disableAllButtons();
-      messageBox.style.display = "block";
-      messageBox.querySelector(
-        "p"
-      ).innerText = `Play ${box1.innerText} won the Game!`;
-    }
+function handleMove(box) {
+  box.textContent = currentPlayer;
+  box.disabled = true;
+  if (checkWin(currentPlayer)) {
+    showWinner(currentPlayer);
+  } else {
+    // toggle player
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
   }
-};
+}
 
-const disableAllButtons = () => {
-  boxes.forEach((e) => {
-    console.log(e);
-    e.disabled = true;
+function checkWin(player) {
+  return winPatterns.some((pattern) => {
+    return pattern.every((index) => boxes[index].textContent === player);
   });
-};
+}
+
+function showWinner(player) {
+  disableAllBoxes();
+  messageText.textContent = `Player ${player} won the Game!`;
+  messageBox.style.display = "block";
+}
+
+function disableAllBoxes() {
+  boxes.forEach((box) => (box.disabled = true));
+}
+
+function resetBoard() {
+  boxes.forEach((box) => {
+    box.textContent = "";
+    box.disabled = false;
+  });
+  currentPlayer = "X";
+  messageBox.style.display = "none";
+}
+
+// both newGame and resetGame do the same thing
+[newGame, resetGame].forEach((btn) =>
+  btn.addEventListener("click", resetBoard)
+);
